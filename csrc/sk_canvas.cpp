@@ -510,18 +510,27 @@ void skz_canvas_draw_patch(skz_canvas_t* canvas, const skz_point_t cubics[12], c
         *reinterpret_cast<const SkPaint*>(paint));
 }
 
+static sk_sp<SkData> make_nul_terminated_data(const char* str, size_t len) {
+    auto data = SkData::MakeUninitialized(len + 1);
+    if (len > 0) {
+        memcpy(data->writable_data(), str, len);
+    }
+    static_cast<char*>(data->writable_data())[len] = '\0';
+    return data;
+}
+
 void skz_canvas_annotate_url(skz_canvas_t* canvas, skz_rect_t rect, const char* url, size_t url_len) {
-    auto data = SkData::MakeWithCopy(url, url_len);
+    auto data = make_nul_terminated_data(url, url_len);
     SkAnnotateRectWithURL(reinterpret_cast<SkCanvas*>(canvas), skz::toSk(rect), data.get());
 }
 
 void skz_canvas_annotate_named_destination(skz_canvas_t* canvas, skz_point_t pt, const char* name, size_t name_len) {
-    auto data = SkData::MakeWithCopy(name, name_len);
+    auto data = make_nul_terminated_data(name, name_len);
     SkAnnotateNamedDestination(reinterpret_cast<SkCanvas*>(canvas), skz::toSk(pt), data.get());
 }
 
 void skz_canvas_annotate_link_to_destination(skz_canvas_t* canvas, skz_rect_t rect, const char* name, size_t name_len) {
-    auto data = SkData::MakeWithCopy(name, name_len);
+    auto data = make_nul_terminated_data(name, name_len);
     SkAnnotateLinkToDestination(reinterpret_cast<SkCanvas*>(canvas), skz::toSk(rect), data.get());
 }
 
