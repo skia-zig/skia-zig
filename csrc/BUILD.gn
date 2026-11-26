@@ -1,0 +1,100 @@
+import("../../gn/skia.gni")
+import("../../modules/skparagraph/skparagraph.gni")
+import("../../modules/skshaper/skshaper.gni")
+import("../../modules/skunicode/skunicode.gni")
+
+config("skia_zig_public") {
+  include_dirs = [ "include" ]
+}
+
+skia_static_library("skia_zig_c") {
+  check_includes = false
+  public = [ "include/skia_c.h" ]
+  public_configs = [ ":skia_zig_public" ]
+  configs = [ "../../:skia_public" ]
+
+  sources = [
+    "sk_canvas.cpp",
+    "sk_core.cpp",
+    "sk_effects.cpp",
+    "sk_gpu.cpp",
+    "sk_graphite.cpp",
+    "sk_image.cpp",
+    "sk_paint.cpp",
+    "sk_paragraph.cpp",
+    "sk_path.cpp",
+    "sk_pdf.cpp",
+    "sk_picture.cpp",
+    "sk_skottie.cpp",
+    "sk_svg.cpp",
+    "sk_text.cpp",
+    "sk_version.cpp",
+  ]
+
+  deps = [
+    "../..:pathops",
+    "../..:skia",
+  ]
+
+  defines = []
+
+  if (skia_use_libpng_decode || skia_use_libpng_encode) {
+    defines += [ "SKZ_HAS_CODECS=1" ]
+  }
+  if (skia_enable_pdf) {
+    defines += [ "SKZ_HAS_PDF=1" ]
+  }
+  if (skia_enable_svg && skia_use_expat) {
+    defines += [ "SKZ_HAS_SVG=1" ]
+    deps += [
+      "../../modules/skresources",
+      "../../modules/svg",
+    ]
+  }
+  if (skia_use_harfbuzz && skia_use_icu) {
+    defines += [ "SKZ_HAS_PARAGRAPH=1" ]
+    deps += [
+      "../../modules/skparagraph",
+      "../../modules/skshaper",
+      "../../modules/skunicode",
+    ]
+  }
+  if (skia_enable_skottie) {
+    defines += [ "SKZ_HAS_SKOTTIE=1" ]
+    deps += [
+      "../../modules/jsonreader",
+      "../../modules/skottie",
+      "../../modules/skresources",
+      "../../modules/sksg",
+    ]
+  }
+  if (skia_enable_ganesh && skia_use_metal) {
+    defines += [ "SKZ_HAS_METAL=1" ]
+    sources += [ "sk_gpu_mtl.mm" ]
+  }
+  if (skia_enable_graphite) {
+    defines += [ "SKZ_HAS_GRAPHITE=1" ]
+    if (skia_use_metal) {
+      defines += [ "SKZ_HAS_GRAPHITE_METAL=1" ]
+      sources += [ "sk_graphite_mtl.mm" ]
+    }
+  }
+
+  cflags_cc = [
+    "-std=c++20",
+    "-fno-exceptions",
+    "-fno-rtti",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+  cflags_objcc = [
+    "-std=c++20",
+    "-fno-exceptions",
+    "-fno-rtti",
+    "-fobjc-arc",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+  ]
+}

@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  math-unit:
+    name: Pure-Zig Math & Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - run: zig build test-math
+      - run: zig build fmt-check
+
+  full-macos:
+    name: Full Suite (aarch64-macos + Metal)
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Install Ninja
+        run: brew install ninja
+      - name: Cache Skia build
+        uses: actions/cache@v4
+        with:
+          path: .skia
+          key: skia-macos-${{ hashFiles('skia.lock.json', 'scripts/skia.py') }}
+      - name: Build Skia + C Bridge
+        run: python3 scripts/skia.py build --profile release
+      - name: Run Full Tests & Examples
+        run: |
+          zig build test
+          zig build examples
+          zig build run-showcase -- /tmp/showcase.png
+          zig build run-pdf_report -- /tmp/report.pdf
+
+  full-linux:
+    name: Full Suite (x86_64-linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Install Build Tools
+        run: sudo apt-get update && sudo apt-get install -y ninja-build clang libfontconfig1-dev libfreetype-dev libgl1-mesa-dev
+      - name: Cache Skia build
+        uses: actions/cache@v4
+        with:
+          path: .skia
+          key: skia-linux-${{ hashFiles('skia.lock.json', 'scripts/skia.py') }}
+      - name: Build Skia + C Bridge
+        run: python3 scripts/skia.py build --profile release
+      - name: Run Full Tests & Examples
+        run: |
+          zig build test
+          zig build examples

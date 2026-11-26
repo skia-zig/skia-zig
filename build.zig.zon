@@ -1,0 +1,22 @@
+.{
+    .name = .skia_zig,
+    .version = "0.1.0",
+    .fingerprint = 0xe804870db9aeb796,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{},
+    .paths = .{
+        "LICENSE",
+        "README.md",
+        "README.zh_CN.md",
+        "build.zig",
+        "build.zig.zon",
+        "skia.lock.json",
+        "csrc",
+        "src",
+        "scripts",
+        "examples",
+        "tests",
+        "assets",
+        "docs",
+    },
+}

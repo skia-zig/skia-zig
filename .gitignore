@@ -1,0 +1,12 @@
+.zig-cache/
+zig-out/
+.skia/
+*.png
+*.jpg
+*.webp
+*.pdf
+*.svg
+!assets/**
+.DS_Store
+__pycache__/
+*.pyc
