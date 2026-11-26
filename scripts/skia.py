@@ -312,6 +312,8 @@ def build_gn_args(lock: dict, profile: str, gn_os: str, gn_cpu: str) -> list[str
             f"skia_use_gl={gn_bool(feats['gpu'])}",
             f"skia_use_vulkan={gn_bool(feats['gpu'])}",
         ]
+        if shutil.which("clang") and shutil.which("clang++"):
+            args += ['cc="clang"', 'cxx="clang++"']
     elif gn_os == "win":
         args += [
             "skia_use_directwrite=true",
@@ -327,26 +329,23 @@ def collect_link_closure(gn_bin: Path, out_dir: Path, gn_os: str) -> dict:
     def sort_key(name: str) -> tuple[int, str]:
         if name == "libskia_zig_c.a":
             return (0, name)
-        if name in (
-            "libskottie.a",
-            "libsksg.a",
-            "libskresources.a",
-            "libsvg.a",
-            "libskparagraph.a",
-            "libskshaper.a",
-            "libjsonreader.a",
-        ):
+        if name in ("libskottie.a", "libsvg.a", "libskparagraph.a"):
             return (1, name)
-        if name.startswith("libskunicode"):
+        if name in ("libsksg.a", "libskresources.a", "libskshaper.a", "libjsonreader.a"):
             return (2, name)
-        if name in ("libpathops.a", "libskia.a"):
+        if name == "libskunicode_icu.a":
             return (3, name)
-        return (4, name)
+        if name.startswith("libskunicode"):
+            return (4, name)
+        if name in ("libpathops.a", "libskia.a"):
+            return (5, name)
+        return (6, name)
 
     archives.sort(key=sort_key)
 
     frameworks: set[str] = set()
     sys_libs: set[str] = set()
+    args_gn = (out_dir / "args.gn").read_text(encoding="utf-8")
     if gn_os == "mac":
         frameworks.update([
             "ApplicationServices",
@@ -357,11 +356,12 @@ def collect_link_closure(gn_bin: Path, out_dir: Path, gn_os: str) -> dict:
             "Foundation",
             "AppKit",
         ])
-        args_gn = (out_dir / "args.gn").read_text(encoding="utf-8")
         if re.search(r"skia_use_metal\s*=\s*true", args_gn):
             frameworks.update(["Metal", "QuartzCore", "IOSurface"])
     elif gn_os == "linux":
         sys_libs.update(["pthread", "dl", "m", "fontconfig", "freetype"])
+        if re.search(r"skia_use_gl\s*=\s*true", args_gn):
+            sys_libs.add("GL")
 
     return {
         "archives": archives,

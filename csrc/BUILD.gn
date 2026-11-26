@@ -79,6 +79,9 @@ skia_static_library("skia_zig_c") {
       sources += [ "sk_graphite_mtl.mm" ]
     }
   }
+  if (skia_use_vulkan) {
+    configs += [ "../../:use_skia_vulkan_headers" ]
+  }
 
   cflags_cc = [
     "-std=c++20",

@@ -39,13 +39,13 @@ fn defaultTargetDirName(b: *std.Build, target: std.Build.ResolvedTarget, profile
 
 fn loadManifest(b: *std.Build, dir_path: []const u8) ?BuildManifest {
     const manifest_path = std.fs.path.join(b.allocator, &.{ dir_path, "manifest.json" }) catch @panic("OOM");
-    b.dependOnFileContents(.{ .cwd_relative = manifest_path });
     const contents = std.Io.Dir.cwd().readFileAlloc(
         b.graph.io,
         manifest_path,
         b.allocator,
         .limited(4 * 1024 * 1024),
     ) catch return null;
+    b.dependOnFileContents(.{ .cwd_relative = manifest_path });
     return std.json.parseFromSliceLeaky(
         BuildManifest,
         b.allocator,
