@@ -160,6 +160,14 @@ void skz_font_collection_enable_font_fallback(skz_font_collection_t* fc, bool en
 #endif
 }
 
+void skz_font_collection_set_paragraph_cache_enabled(skz_font_collection_t* fc, bool enabled) {
+#ifdef SKZ_HAS_PARAGRAPH
+    reinterpret_cast<tl::FontCollection*>(fc)->getParagraphCache()->turnOn(enabled);
+#else
+    (void)fc; (void)enabled;
+#endif
+}
+
 void skz_font_collection_ref(skz_font_collection_t* fc) {
 #ifdef SKZ_HAS_PARAGRAPH
     reinterpret_cast<tl::FontCollection*>(fc)->ref();

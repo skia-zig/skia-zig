@@ -202,6 +202,10 @@ pub const FontCollection = struct {
         c.skz_font_collection_enable_font_fallback(self.ptr, enabled);
     }
 
+    pub fn setParagraphCacheEnabled(self: FontCollection, enabled: bool) void {
+        c.skz_font_collection_set_paragraph_cache_enabled(self.ptr, enabled);
+    }
+
     pub fn clone(self: FontCollection) FontCollection {
         c.skz_font_collection_ref(self.ptr);
         return .{ .ptr = self.ptr };

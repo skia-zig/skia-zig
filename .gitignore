@@ -1,12 +1,6 @@
+# Zig
 .zig-cache/
 zig-out/
+
+# Skia checkout and native build outputs
 .skia/
-*.png
-*.jpg
-*.webp
-*.pdf
-*.svg
-!assets/**
-.DS_Store
-__pycache__/
-*.pyc

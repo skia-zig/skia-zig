@@ -992,6 +992,7 @@ skz_font_collection_t* skz_font_collection_new(void);
 void skz_font_collection_set_default_font_mgr(skz_font_collection_t* fc, skz_font_mgr_t* mgr);
 void skz_font_collection_set_asset_font_mgr(skz_font_collection_t* fc, skz_typeface_font_provider_t* provider);
 void skz_font_collection_enable_font_fallback(skz_font_collection_t* fc, bool enabled);
+void skz_font_collection_set_paragraph_cache_enabled(skz_font_collection_t* fc, bool enabled);
 void skz_font_collection_ref(skz_font_collection_t* fc);
 void skz_font_collection_unref(skz_font_collection_t* fc);
 

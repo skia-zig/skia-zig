@@ -1015,6 +1015,7 @@ pub extern fn skz_font_collection_new() *SkzFontCollection;
 pub extern fn skz_font_collection_set_default_font_mgr(fc: *SkzFontCollection, mgr: ?*SkzFontMgr) void;
 pub extern fn skz_font_collection_set_asset_font_mgr(fc: *SkzFontCollection, provider: ?*SkzTypefaceFontProvider) void;
 pub extern fn skz_font_collection_enable_font_fallback(fc: *SkzFontCollection, enabled: bool) void;
+pub extern fn skz_font_collection_set_paragraph_cache_enabled(fc: *SkzFontCollection, enabled: bool) void;
 pub extern fn skz_font_collection_ref(fc: *SkzFontCollection) void;
 pub extern fn skz_font_collection_unref(fc: *SkzFontCollection) void;
 
